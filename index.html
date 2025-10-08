@@ -1,0 +1,1249 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>แบบทดสอบ EF 9 มิติ (Executive Functions Assessment)</title>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+  :root {
+    --primary: #0b5394;
+    --primary-dark: #073763;
+    --secondary: #009879;
+    --light: #f7f8fa;
+    --white: #ffffff;
+    --text: #222222;
+    --text-light: #666666;
+    --border: #e0e0e0;
+    --shadow: 0 4px 12px rgba(0,0,0,0.08);
+    --shadow-light: 0 2px 6px rgba(0,0,0,0.05);
+    --safe-area-inset-top: env(safe-area-inset-top);
+    --safe-area-inset-bottom: env(safe-area-inset-bottom);
+  }
+  
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+  
+  html {
+    scroll-behavior: smooth;
+  }
+  
+  body {
+    font-family: "Prompt", sans-serif;
+    line-height: 1.6;
+    background-color: var(--light);
+    color: var(--text);
+    padding: 15px;
+    padding-top: calc(15px + var(--safe-area-inset-top));
+    padding-bottom: calc(15px + var(--safe-area-inset-bottom));
+    -webkit-text-size-adjust: 100%;
+    touch-action: manipulation;
+  }
+  
+  .container {
+    max-width: 1000px;
+    margin: 0 auto;
+    background: var(--white);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    position: relative;
+  }
+  
+  header {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: white;
+    padding: 25px 20px;
+    text-align: center;
+    position: relative;
+  }
+  
+  h1 {
+    font-size: clamp(1.4rem, 4vw, 1.8rem);
+    margin-bottom: 10px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  
+  .subtitle {
+    font-size: clamp(0.9rem, 3vw, 1rem);
+    opacity: 0.9;
+    font-weight: 300;
+  }
+  
+  .info-section {
+    padding: 20px;
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+  }
+  
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 12px;
+    margin-top: 15px;
+  }
+  
+  .info-item {
+    display: flex;
+    flex-direction: column;
+  }
+  
+  label {
+    font-weight: 500;
+    margin-bottom: 6px;
+    color: var(--primary);
+    font-size: clamp(0.9rem, 3vw, 1rem);
+  }
+  
+  input, select {
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-family: "Prompt", sans-serif;
+    font-size: 1rem;
+    width: 100%;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  
+  input:focus, select:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(11, 83, 148, 0.15);
+  }
+  
+  /* ปรับปรุง select สำหรับมือถือ */
+  .select-wrapper {
+    position: relative;
+  }
+  
+  .select-wrapper::after {
+    content: "▼";
+    font-size: 0.8rem;
+    position: absolute;
+    right: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+    color: var(--text-light);
+  }
+  
+  .progress-container {
+    padding: 15px 20px;
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    backdrop-filter: blur(5px);
+    background-color: rgba(255, 255, 255, 0.95);
+  }
+  
+  .progress-bar {
+    height: 10px;
+    background: #e0e0e0;
+    border-radius: 5px;
+    overflow: hidden;
+  }
+  
+  .progress {
+    height: 100%;
+    background: linear-gradient(to right, var(--secondary), var(--primary));
+    width: 0%;
+    transition: width 0.5s ease;
+    border-radius: 5px;
+  }
+  
+  .progress-text {
+    text-align: right;
+    margin-top: 8px;
+    font-size: 0.85rem;
+    color: var(--text-light);
+    display: flex;
+    justify-content: space-between;
+  }
+  
+  .questions-section {
+    padding: 15px 20px;
+  }
+  
+  .category-header {
+    background: var(--primary);
+    color: white;
+    padding: 16px 18px;
+    border-radius: 12px;
+    margin: 20px 0 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    user-select: none;
+  }
+  
+  .category-header:active {
+    transform: scale(0.98);
+  }
+  
+  .category-header h2 {
+    font-size: clamp(1rem, 3.5vw, 1.2rem);
+    font-weight: 500;
+    line-height: 1.4;
+  }
+  
+  .category-content {
+    display: none;
+    animation: fadeIn 0.3s ease;
+  }
+  
+  .category-content.active {
+    display: block;
+  }
+  
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  
+  .question {
+    background: var(--white);
+    padding: 18px;
+    border-radius: 12px;
+    margin-bottom: 15px;
+    box-shadow: var(--shadow-light);
+    border-left: 4px solid var(--primary);
+  }
+  
+  .question-text {
+    font-weight: 500;
+    margin-bottom: 18px;
+    color: var(--text);
+    font-size: clamp(1rem, 3.5vw, 1.1rem);
+    line-height: 1.5;
+  }
+  
+  .question-text em {
+    display: block;
+    font-weight: 300;
+    color: var(--text-light);
+    margin-top: 8px;
+    font-size: clamp(0.85rem, 3vw, 0.95rem);
+    line-height: 1.4;
+  }
+  
+  .options {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  
+  /* สำหรับแท็บเล็ตและหน้าจอที่กว้างขึ้น */
+  @media (min-width: 768px) {
+    .options {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  
+  .option {
+    display: flex;
+    align-items: center;
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    transition: all 0.2s ease;
+    cursor: pointer;
+    user-select: none;
+    min-height: 60px;
+  }
+  
+  .option:active {
+    transform: scale(0.98);
+  }
+  
+  .option:hover {
+    background: #f5f9ff;
+    border-color: var(--primary);
+  }
+  
+  .option input {
+    margin-right: 12px;
+    transform: scale(1.3);
+    width: auto;
+    flex-shrink: 0;
+  }
+  
+  .option-label {
+    font-size: clamp(0.9rem, 3vw, 1rem);
+    line-height: 1.4;
+  }
+  
+  .buttons {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    padding: 20px;
+    background: var(--white);
+    border-top: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  
+  button {
+    padding: 14px 20px;
+    border: none;
+    border-radius: 12px;
+    font-family: "Prompt", sans-serif;
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex: 1;
+    min-width: 140px;
+    min-height: 50px;
+    touch-action: manipulation;
+  }
+  
+  button:active {
+    transform: scale(0.96);
+  }
+  
+  .btn-primary {
+    background: var(--primary);
+    color: white;
+  }
+  
+  .btn-primary:hover {
+    background: var(--primary-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(11, 83, 148, 0.3);
+  }
+  
+  .btn-secondary {
+    background: var(--secondary);
+    color: white;
+  }
+  
+  .btn-secondary:hover {
+    background: #00866a;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 152, 121, 0.3);
+  }
+  
+  .btn-outline {
+    background: transparent;
+    color: var(--primary);
+    border: 1px solid var(--primary);
+  }
+  
+  .btn-outline:hover {
+    background: rgba(11, 83, 148, 0.05);
+  }
+  
+  #result {
+    background: #e6f4f1;
+    border-left: 5px solid var(--secondary);
+    padding: 20px;
+    border-radius: 10px;
+    margin: 20px;
+    display: none;
+    animation: fadeIn 0.5s ease;
+  }
+  
+  .result-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 20px;
+    flex-direction: column;
+    gap: 15px;
+  }
+  
+  @media (min-width: 768px) {
+    .result-header {
+      flex-direction: row;
+      align-items: center;
+    }
+  }
+  
+  .result-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 15px;
+    margin-bottom: 20px;
+  }
+  
+  .summary-card {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: var(--shadow-light);
+    text-align: center;
+  }
+  
+  .summary-value {
+    font-size: clamp(2rem, 6vw, 2.5rem);
+    font-weight: 600;
+    color: var(--primary);
+    margin: 10px 0;
+  }
+  
+  .summary-label {
+    color: var(--text-light);
+    font-size: 0.9rem;
+  }
+  
+  .category-result {
+    background: white;
+    padding: 18px;
+    border-radius: 12px;
+    margin-bottom: 15px;
+    box-shadow: var(--shadow-light);
+  }
+  
+  .category-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 12px;
+    flex-direction: column;
+    gap: 8px;
+  }
+  
+  @media (min-width: 480px) {
+    .category-title {
+      flex-direction: row;
+      align-items: center;
+    }
+  }
+  
+  .score-bar {
+    height: 12px;
+    background: #e0e0e0;
+    border-radius: 6px;
+    margin: 12px 0;
+    overflow: hidden;
+  }
+  
+  .score-fill {
+    height: 100%;
+    border-radius: 6px;
+    transition: width 1s ease;
+  }
+  
+  .score-text {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.9rem;
+    color: var(--text-light);
+  }
+  
+  .interpretation {
+    margin-top: 12px;
+    padding: 15px;
+    background: #f9f9f9;
+    border-radius: 10px;
+    font-style: italic;
+    color: var(--text);
+    border-left: 3px solid var(--secondary);
+    font-size: clamp(0.9rem, 3vw, 1rem);
+  }
+  
+  .recommendations {
+    margin-top: 25px;
+    padding: 18px;
+    background: #fff9e6;
+    border-radius: 12px;
+    border-left: 5px solid #ffc107;
+  }
+  
+  .recommendations h3 {
+    color: #e6a700;
+    margin-bottom: 15px;
+    font-size: clamp(1.1rem, 3.5vw, 1.3rem);
+  }
+  
+  .recommendations ul {
+    padding-left: 20px;
+  }
+  
+  .recommendations li {
+    margin-bottom: 10px;
+    font-size: clamp(0.9rem, 3vw, 1rem);
+    line-height: 1.5;
+  }
+  
+  .chart-container {
+    margin: 25px 0;
+    padding: 18px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: var(--shadow-light);
+    overflow: hidden;
+  }
+  
+  .chart {
+    height: 300px;
+    width: 100%;
+    max-width: 100%;
+  }
+  
+  .print-only {
+    display: none;
+  }
+  
+  /* ปุ่มลอยสำหรับมือถือ */
+  .floating-action {
+    position: fixed;
+    bottom: 30px;
+    right: 20px;
+    z-index: 100;
+    display: none;
+  }
+  
+  @media (max-width: 768px) {
+    .floating-action {
+      display: block;
+    }
+  }
+  
+  .fab {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    font-size: 1.5rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: none;
+  }
+  
+  .fab:active {
+    transform: scale(0.9);
+  }
+  
+  /* ปรับปรุงสำหรับหน้าจอขนาดเล็กมาก */
+  @media (max-width: 480px) {
+    body {
+      padding: 10px;
+      padding-top: calc(10px + var(--safe-area-inset-top));
+      padding-bottom: calc(10px + var(--safe-area-inset-bottom));
+    }
+    
+    .container {
+      border-radius: 12px;
+    }
+    
+    header {
+      padding: 20px 15px;
+    }
+    
+    .info-section, .questions-section {
+      padding: 15px;
+    }
+    
+    .info-grid {
+      grid-template-columns: 1fr;
+    }
+    
+    .question {
+      padding: 15px;
+    }
+    
+    .option {
+      padding: 12px 14px;
+      min-height: 55px;
+    }
+    
+    .buttons {
+      padding: 15px;
+      gap: 10px;
+    }
+    
+    button {
+      min-width: 120px;
+      padding: 12px 16px;
+      font-size: 0.95rem;
+    }
+    
+    #result {
+      margin: 15px;
+      padding: 15px;
+    }
+    
+    .chart-container {
+      padding: 15px;
+    }
+    
+    .chart {
+      height: 250px;
+    }
+  }
+  
+  /* ป้องกันการซูมเมื่อดับเบิลแทปบน iOS */
+  @media (max-width: 768px) {
+    input, select, textarea {
+      font-size: 16px; /* ป้องกันการซูมอัตโนมัติใน iOS */
+    }
+  }
+  
+  /* ปรับปรุงสำหรับแท็บเล็ตในแนวตั้ง */
+  @media (min-width: 769px) and (max-width: 1024px) {
+    .container {
+      max-width: 90%;
+    }
+    
+    .options {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .buttons {
+      gap: 15px;
+    }
+    
+    button {
+      flex: 0 1 calc(50% - 10px);
+    }
+  }
+  
+  @media print {
+    .no-print {
+      display: none;
+    }
+    
+    .print-only {
+      display: block;
+    }
+    
+    body {
+      background: white;
+      padding: 0;
+    }
+    
+    .container {
+      box-shadow: none;
+    }
+    
+    .floating-action {
+      display: none;
+    }
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1><i class="fas fa-brain"></i> แบบทดสอบ Executive Function (EF) 9 มิติ</h1>
+      <p class="subtitle">9 Dimensions Executive Functions Assessment</p>
+    </header>
+    
+    <section class="info-section">
+      <h2><i class="fas fa-user"></i> ข้อมูลส่วนตัว / Personal Information</h2>
+      <div class="info-grid">
+        <div class="info-item">
+          <label for="name">ชื่อ-นามสกุล (Name)</label>
+          <input type="text" id="name" placeholder="กรุณากรอกชื่อ">
+        </div>
+        <div class="info-item">
+          <label for="age">อายุ (Age)</label>
+          <input type="number" id="age" min="3" max="99" placeholder="อายุ">
+        </div>
+        <div class="info-item">
+          <label for="gender">เพศ (Gender)</label>
+          <div class="select-wrapper">
+            <select id="gender">
+              <option value="">เลือกเพศ</option>
+              <option value="male">ชาย (Male)</option>
+              <option value="female">หญิง (Female)</option>
+              <option value="other">อื่นๆ (Other)</option>
+            </select>
+          </div>
+        </div>
+        <div class="info-item">
+          <label for="date">วันที่ทำแบบทดสอบ (Date)</label>
+          <input type="date" id="date">
+        </div>
+      </div>
+    </section>
+    
+    <section class="progress-container no-print">
+      <div class="progress-bar">
+        <div class="progress" id="progress"></div>
+      </div>
+      <div class="progress-text">
+        <span>ความคืบหน้า</span>
+        <span id="progress-text">0% (0/45)</span>
+      </div>
+    </section>
+    
+    <section class="questions-section">
+      <form id="efForm">
+        <div id="questions"></div>
+      </form>
+    </section>
+    
+    <div class="buttons no-print">
+      <button type="button" class="btn-outline" onclick="resetForm()">
+        <i class="fas fa-redo"></i> ล้างคำตอบ
+      </button>
+      <button type="button" class="btn-primary" onclick="calculateEF()">
+        <i class="fas fa-chart-bar"></i> ดูผลคะแนน
+      </button>
+      <button type="button" class="btn-secondary" onclick="exportPDF()">
+        <i class="fas fa-file-pdf"></i> Export PDF
+      </button>
+    </div>
+    
+    <div id="result"></div>
+  </div>
+
+  <!-- ปุ่มลอยสำหรับมือถือ -->
+  <div class="floating-action no-print">
+    <button class="fab" onclick="scrollToTop()">
+      <i class="fas fa-arrow-up"></i>
+    </button>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    // 🔹 กำหนดหมวด EF 9 มิติ พร้อมคำอธิบาย
+    const efData = [
+      { 
+        cat: "1. การยับยั้งชั่งใจ (Inhibitory Control)", 
+        desc: "การควบคุมแรงกระตุ้น ความต้องการ หรืออารมณ์ได้อย่างเหมาะสม",
+        icon: "fas fa-stop-circle"
+      },
+      { 
+        cat: "2. การยืดหยุ่นทางความคิด (Cognitive Flexibility)", 
+        desc: "ความสามารถในการปรับเปลี่ยนความคิด วิธีแก้ปัญหา หรือมุมมอง",
+        icon: "fas fa-sync-alt"
+      },
+      { 
+        cat: "3. ความจำเพื่อใช้งาน (Working Memory)", 
+        desc: "การจำและนำข้อมูลระยะสั้นมาใช้ในการแก้ปัญหาหรือทำงาน",
+        icon: "fas fa-memory"
+      },
+      { 
+        cat: "4. การวางแผนและจัดการ (Planning & Organization)", 
+        desc: "การตั้งเป้าหมาย วางลำดับขั้นตอน และจัดระบบสิ่งต่าง ๆ",
+        icon: "fas fa-tasks"
+      },
+      { 
+        cat: "5. การควบคุมอารมณ์ (Emotional Control)", 
+        desc: "การจัดการอารมณ์ให้เหมาะสมกับสถานการณ์",
+        icon: "fas fa-heart"
+      },
+      { 
+        cat: "6. การจดจ่อและใส่ใจ (Focus & Attention)", 
+        desc: "การคงสมาธิและไม่วอกแวกจากสิ่งรบกวน",
+        icon: "fas fa-bullseye"
+      },
+      { 
+        cat: "7. การเริ่มต้นและลงมือทำ (Task Initiation)", 
+        desc: "การสามารถเริ่มทำสิ่งที่ควรทำโดยไม่ผัดวันประกันพรุ่ง",
+        icon: "fas fa-play-circle"
+      },
+      { 
+        cat: "8. การประเมินและสะท้อนผล (Self-Monitoring)", 
+        desc: "การรู้ตัวเองว่ากำลังทำอะไร และปรับแก้เมื่อทำผิดพลาด",
+        icon: "fas fa-search"
+      },
+      { 
+        cat: "9. การมุ่งเป้าหมายและความพากเพียร (Goal-Directed Persistence)", 
+        desc: "ความพยายามและแรงจูงใจในการทำสิ่งใดจนสำเร็จ",
+        icon: "fas fa-flag-checkered"
+      }
+    ];
+
+    // 🔹 สร้างคำถามเฉพาะแต่ละมิติ (5 ข้อต่อมิติ)
+    const qList = [
+      [ // Inhibitory Control
+        ["ฉันสามารถหยุดตัวเองจากการทำสิ่งที่อยากทำได้", "I can stop myself from doing what I want."],
+        ["ฉันคิดก่อนพูดหรือทำเสมอ", "I think before I speak or act."],
+        ["ฉันไม่ทำสิ่งที่ผิดแม้ไม่มีใครเห็น", "I avoid doing wrong even when no one is watching."],
+        ["ฉันสามารถรอคอยโดยไม่หงุดหงิด", "I can wait patiently without frustration."],
+        ["ฉันไม่ระเบิดอารมณ์เมื่อไม่พอใจ", "I don't explode when upset."]
+      ],
+      [ // Cognitive Flexibility
+        ["ฉันสามารถปรับตัวเมื่อแผนเปลี่ยนได้ดี", "I can adapt easily when plans change."],
+        ["ฉันลองหาวิธีใหม่เมื่อวิธีเดิมไม่ได้ผล", "I try new ways when old ones don't work."],
+        ["ฉันยอมรับความคิดเห็นที่ต่างจากฉัน", "I accept opinions different from mine."],
+        ["ฉันไม่เครียดเมื่อสิ่งต่าง ๆ เปลี่ยนไป", "I don't get stressed when things change."],
+        ["ฉันสามารถมองปัญหาได้หลายมุม", "I can see problems from different angles."]
+      ],
+      [ // Working Memory
+        ["ฉันจำสิ่งที่ครูบอกไว้ได้ดี", "I remember what my teacher said."],
+        ["ฉันจำคำสั่งหลายขั้นตอนและทำได้ครบ", "I can remember multi-step instructions."],
+        ["ฉันจำเรื่องที่เพิ่งอ่านได้", "I remember what I just read."],
+        ["ฉันไม่ลืมของหรือการบ้านบ่อย", "I don't often forget things or homework."],
+        ["ฉันสามารถนำสิ่งที่เรียนมาใช้ได้", "I can use what I've learned."]
+      ],
+      [ // Planning & Organization
+        ["ฉันวางแผนก่อนเริ่มทำสิ่งต่าง ๆ", "I plan before starting something."],
+        ["ฉันชอบเขียนรายการสิ่งที่ต้องทำ", "I like to make to-do lists."],
+        ["ฉันจัดโต๊ะเรียนหรือของใช้ให้เป็นระเบียบ", "I keep my desk or things organized."],
+        ["ฉันรู้ว่าควรทำอะไรก่อนหลัง", "I know which tasks to do first."],
+        ["ฉันสามารถแบ่งเวลาได้ดี", "I manage my time well."]
+      ],
+      [ // Emotional Control
+        ["ฉันสงบสติอารมณ์ได้เมื่อรู้สึกโกรธ", "I stay calm when angry."],
+        ["ฉันไม่ร้องไห้ง่ายเมื่อผิดหวัง", "I don't cry easily when disappointed."],
+        ["ฉันให้อภัยผู้อื่นได้ง่าย", "I can forgive others easily."],
+        ["ฉันไม่โมโหเมื่อถูกตำหนิ", "I stay calm when criticized."],
+        ["ฉันควบคุมอารมณ์ในสถานการณ์กดดันได้", "I manage my emotions under pressure."]
+      ],
+      [ // Focus & Attention
+        ["ฉันสามารถทำงานต่อเนื่องโดยไม่วอกแวก", "I can work continuously without distraction."],
+        ["ฉันฟังครูหรือคนพูดจนจบก่อนตอบ", "I listen carefully until others finish speaking."],
+        ["ฉันไม่เผลอทำสิ่งอื่นขณะทำงาน", "I don't get distracted while working."],
+        ["ฉันสามารถตั้งใจฟังในชั้นเรียนได้", "I can pay attention in class."],
+        ["ฉันสามารถโฟกัสกับสิ่งที่สำคัญได้ดี", "I focus well on important things."]
+      ],
+      [ // Task Initiation
+        ["ฉันเริ่มทำงานโดยไม่ต้องให้คนอื่นบอก", "I start my work without being told."],
+        ["ฉันไม่ผลัดวันประกันพรุ่ง", "I don't procrastinate."],
+        ["ฉันเริ่มทำงานทันทีเมื่อรู้ว่าต้องทำอะไร", "I begin tasks right away when I know what to do."],
+        ["ฉันไม่รอให้คนอื่นเริ่มก่อน", "I don't wait for others to start first."],
+        ["ฉันไม่ต้องมีคนเตือนบ่อย ๆ ถึงจะทำ", "I don't need reminders to get started."]
+      ],
+      [ // Self-Monitoring
+        ["ฉันรู้ตัวเมื่อทำผิดและแก้ไขได้", "I notice when I make mistakes and fix them."],
+        ["ฉันสังเกตได้ว่าอะไรที่ฉันยังทำไม่ดีพอ", "I can tell when I didn't do something well."],
+        ["ฉันถามความคิดเห็นคนอื่นเพื่อนำมาปรับปรุง", "I ask for feedback to improve."],
+        ["ฉันรู้ว่าเมื่อไหร่ควรเปลี่ยนวิธีทำ", "I know when I need to change my way."],
+        ["ฉันตรวจทานผลงานก่อนส่ง", "I review my work before turning it in."]
+      ],
+      [ // Goal-Directed Persistence
+        ["ฉันไม่ยอมแพ้แม้งานจะยาก", "I don't give up even when work is hard."],
+        ["ฉันพยายามจนกว่าจะสำเร็จ", "I keep trying until I succeed."],
+        ["ฉันทำงานจนเสร็จก่อนพัก", "I finish tasks before taking a break."],
+        ["ฉันตั้งเป้าหมายและพยายามทำให้ได้", "I set goals and try to achieve them."],
+        ["ฉันภูมิใจในความพยายามของตัวเอง", "I'm proud of my effort."]
+      ]
+    ];
+
+    const answers = [
+      {text: "ไม่จริงเลย / Not true", value: 1},
+      {text: "จริงเล็กน้อย / Slightly true", value: 2},
+      {text: "จริงปานกลาง / Somewhat true", value: 3},
+      {text: "จริงมาก / Mostly true", value: 4},
+      {text: "จริงมากที่สุด / Very true", value: 5}
+    ];
+
+    // 🔹 สร้างคำถามทั้งหมด
+    function generateQuestions() {
+      const container = document.getElementById("questions");
+      let qid = 1;
+      
+      efData.forEach((cat, i) => {
+        // สร้างส่วนหัวของหมวดหมู่
+        const categoryHeader = document.createElement("div");
+        categoryHeader.classList.add("category-header");
+        categoryHeader.innerHTML = `
+          <h2><i class="${cat.icon}"></i> ${cat.cat}</h2>
+          <i class="fas fa-chevron-down"></i>
+        `;
+        categoryHeader.addEventListener("click", function() {
+          const content = this.nextElementSibling;
+          content.classList.toggle("active");
+          const icon = this.querySelector(".fa-chevron-down");
+          icon.classList.toggle("fa-rotate-180");
+        });
+        container.appendChild(categoryHeader);
+        
+        // สร้างคำถามในหมวดหมู่
+        const categoryContent = document.createElement("div");
+        categoryContent.classList.add("category-content");
+        
+        qList[i].forEach((pair, j) => {
+          const q = document.createElement("div");
+          q.classList.add("question");
+          q.innerHTML = `
+            <div class="question-text">
+              ${j+1}. ${pair[0]}
+              <em>${pair[1]}</em>
+            </div>
+            <div class="options">
+              ${answers.map((ans, idx) => `
+                <label class="option">
+                  <input type="radio" name="q${qid}" value="${ans.value}" required>
+                  <span class="option-label">${ans.text}</span>
+                </label>
+              `).join("")}
+            </div>
+          `;
+          categoryContent.appendChild(q);
+          qid++;
+        });
+        
+        container.appendChild(categoryContent);
+      });
+      
+      // เปิดหมวดหมู่แรกโดยอัตโนมัติ
+      document.querySelector(".category-content").classList.add("active");
+    }
+
+    // 🔹 อัพเดทความคืบหน้า
+    function updateProgress() {
+      const totalQuestions = 9 * 5; // 9 หมวดหมู่ หมวดละ 5 ข้อ
+      const answered = document.querySelectorAll('input[type="radio"]:checked').length;
+      const progress = (answered / totalQuestions) * 100;
+      
+      document.getElementById("progress").style.width = `${progress}%`;
+      document.getElementById("progress-text").textContent = `${Math.round(progress)}% (${answered}/${totalQuestions})`;
+      
+      // แสดง/ซ่อนปุ่มลอย
+      const fab = document.querySelector('.floating-action');
+      if (progress > 10) {
+        fab.style.display = 'block';
+      } else {
+        fab.style.display = 'none';
+      }
+    }
+
+    // 🔹 เพิ่ม Event Listener สำหรับติดตามความคืบหน้า
+    document.addEventListener('DOMContentLoaded', function() {
+      generateQuestions();
+      
+      // เพิ่ม event listener สำหรับทุกปุ่ม radio
+      document.querySelectorAll('input[type="radio"]').forEach(radio => {
+        radio.addEventListener('change', updateProgress);
+      });
+      
+      // ตั้งค่าวันที่ปัจจุบันเป็นค่าเริ่มต้น
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('date').value = today;
+      
+      // ป้องกันการส่งฟอร์มโดยไม่ได้ตั้งใจบนมือถือ
+      document.getElementById('efForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+      });
+    });
+
+    // 🔹 คำนวณคะแนน
+    function calculateEF() {
+      // ตรวจสอบว่าตอบคำถามครบทุกข้อหรือไม่
+      const totalQuestions = 9 * 5;
+      const answered = document.querySelectorAll('input[type="radio"]:checked').length;
+      
+      if (answered < totalQuestions) {
+        alert(`กรุณาตอบคำถามให้ครบทุกข้อ\nตอบแล้ว ${answered} จาก ${totalQuestions} ข้อ`);
+        // เลื่อนไปยังคำถามแรกที่ยังไม่ได้ตอบ
+        const firstUnanswered = document.querySelector('input[type="radio"]:not(:checked)');
+        if (firstUnanswered) {
+          firstUnanswered.closest('.question').scrollIntoView({ 
+            behavior: 'smooth', 
+            block: 'center' 
+          });
+        }
+        return;
+      }
+      
+      const totalByCat = Array(9).fill(0);
+      const form = document.getElementById("efForm");
+      const formData = new FormData(form);
+      
+      let idx = 0;
+      for (let val of formData.values()) {
+        totalByCat[Math.floor(idx/5)] += parseInt(val);
+        idx++;
+      }
+
+      const name = document.getElementById("name").value || "-";
+      const age = document.getElementById("age").value || "-";
+      const gender = document.getElementById("gender").value || "-";
+      const date = document.getElementById("date").value || new Date().toLocaleDateString('th-TH');
+
+      // คำนวณคะแนนรวม
+      const totalScore = totalByCat.reduce((a, b) => a + b, 0);
+      const maxScore = 9 * 5 * 5; // 9 หมวดหมู่ * 5 ข้อ * คะแนนสูงสุด 5
+      const percentage = (totalScore / maxScore) * 100;
+      
+      // ประเมินระดับโดยรวม
+      let overallLevel, overallColor;
+      if (percentage >= 80) {
+        overallLevel = "ดีมาก (Excellent)";
+        overallColor = "#009879";
+      } else if (percentage >= 60) {
+        overallLevel = "ดี (Good)";
+        overallColor = "#4CAF50";
+      } else if (percentage >= 40) {
+        overallLevel = "ปานกลาง (Average)";
+        overallColor = "#FFC107";
+      } else {
+        overallLevel = "ควรพัฒนา (Needs Improvement)";
+        overallColor = "#F44336";
+      }
+
+      let resultHTML = `
+        <div class="result-header">
+          <h2><i class="fas fa-chart-line"></i> ผลการประเมิน EF</h2>
+          <button class="btn-outline no-print" onclick="printResult()">
+            <i class="fas fa-print"></i> พิมพ์ผลลัพธ์
+          </button>
+        </div>
+        <div class="print-only">
+          <h2>ผลการประเมิน Executive Function (EF) 9 มิติ</h2>
+        </div>
+        <p><strong>ชื่อ:</strong> ${name} | <strong>อายุ:</strong> ${age} | <strong>เพศ:</strong> ${gender} | <strong>วันที่:</strong> ${date}</p>
+        
+        <div class="result-summary">
+          <div class="summary-card">
+            <div class="summary-label">คะแนนรวม</div>
+            <div class="summary-value">${totalScore}/${maxScore}</div>
+            <div>${percentage.toFixed(1)}%</div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-label">ระดับโดยรวม</div>
+            <div class="summary-value" style="color: ${overallColor}">${overallLevel}</div>
+            <div>Executive Functions</div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-label">มิติที่แข็งแรงที่สุด</div>
+            <div class="summary-value">${efData[totalByCat.indexOf(Math.max(...totalByCat))].cat.split('. ')[1].split(' (')[0]}</div>
+            <div>${Math.max(...totalByCat)}/25 คะแนน</div>
+          </div>
+        </div>
+        
+        <div class="chart-container">
+          <h3><i class="fas fa-chart-bar"></i> กราฟแสดงคะแนนรายมิติ</h3>
+          <canvas id="radarChart" class="chart"></canvas>
+        </div>
+      `;
+
+      // เพิ่มผลลัพธ์แต่ละหมวดหมู่
+      efData.forEach((cat, i) => {
+        const score = totalByCat[i];
+        const percentage = (score / 25) * 100;
+        
+        let level, color, interpretation, recommendations;
+        
+        if (percentage >= 80) {
+          level = "ดีมาก (Excellent)";
+          color = "#009879";
+        } else if (percentage >= 60) {
+          level = "ดี (Good)";
+          color = "#4CAF50";
+        } else if (percentage >= 40) {
+          level = "ปานกลาง (Average)";
+          color = "#FFC107";
+        } else {
+          level = "ควรพัฒนา (Needs Improvement)";
+          color = "#F44336";
+        }
+        
+        // คำอธิบายผลลัพธ์สำหรับแต่ละมิติ
+        if(i === 0) {
+          interpretation = "ความสามารถในการควบคุมอารมณ์และแรงกระตุ้นได้ดี ช่วยให้ตัดสินใจได้รอบคอบ ไม่ทำพฤติกรรมเสี่ยงหรือรุนแรง";
+          recommendations = level === "ควรพัฒนา" ? 
+            ["ฝึกนับ 1-10 เมื่อรู้สึกโกรธหรือหุนหัน", "เล่นเกมที่ต้องรอคอย เช่น เกมกระดาน", "ฝึกการคิดก่อนพูดหรือทำ"] : 
+            ["พัฒนาต่อโดยการฝึกควบคุมในสถานการณ์ที่ท้าทายมากขึ้น"];
+        }
+        if(i === 1) {
+          interpretation = "ความยืดหยุ่นทางความคิด สามารถปรับตัวและแก้ปัญหาในสถานการณ์ใหม่ได้ดี ซึ่งสำคัญต่อความคิดสร้างสรรค์";
+          recommendations = level === "ควรพัฒนา" ? 
+            ["ลองทำกิจกรรมใหม่ๆ ที่ไม่เคยทำ", "ฝึกแก้ปัญหาด้วยวิธีหลากหลาย", "เล่นเกมที่ต้องปรับกลยุทธ์บ่อยๆ"] : 
+            ["พัฒนาต่อโดยการเผชิญกับสถานการณ์ที่ซับซ้อนมากขึ้น"];
+        }
+        if(i === 2) {
+          interpretation = "ความสามารถในการจดจำข้อมูลและนำมาใช้ในการเรียนรู้หรือแก้ปัญหาในชีวิตประจำวันได้";
+          recommendations = level === "ควรพัฒนา" ? 
+            ["ฝึกจำรายการสิ่งของ", "เล่นเกมความจำ", "ฝึกทำตามคำสั่งหลายขั้นตอน"] : 
+            ["พัฒนาต่อโดยการฝึกจำข้อมูลที่ซับซ้อนมากขึ้น"];
+        }
+        if(i === 3) {
+          interpretation = "การวางแผนที่เป็นระบบ สามารถจัดการเวลาและทรัพยากรได้ดี เป็นพื้นฐานของการเรียนรู้ระยะยาว";
+          recommendations = level === "ควรพัฒนา" ? 
+            ["ฝึกเขียนแผนการทำงาน", "จัดลำดับความสำคัญของงาน", "ใช้ปฏิทินหรือแพลนเนอร์"] : 
+            ["พัฒนาต่อโดยการวางแผนโครงการระยะยาว"];
+        }
+        if(i === 4) {
+          interpretation = "การควบคุมอารมณ์ได้ดี มีความมั่นคงทางอารมณ์สูง ทำให้มีความสัมพันธ์ที่ดีกับผู้อื่น";
+          recommendations = level === "ควรพัฒนา" ? 
+            ["ฝึกหายใจลึกๆ เมื่อรู้สึกไม่สบายใจ", "ระบุและพูดถึงความรู้สึก", "หาวิธีผ่อนคลายที่เหมาะสม"] : 
+            ["พัฒนาต่อโดยการฝึกจัดการอารมณ์ในสถานการณ์ที่ท้าทายมากขึ้น"];
+        }
+        if(i === 5) {
+          interpretation = "ความสามารถในการโฟกัสกับสิ่งที่ทำได้ดี ไม่ถูกรบกวนง่าย แสดงถึงสมาธิและความตั้งใจเรียนรู้";
+          recommendations = level === "ควรพัฒนา" ? 
+            ["สร้างสภาพแวดล้อมที่เหมาะสมสำหรับการทำงาน", "แบ่งงานใหญ่เป็นงานย่อย", "ฝึกสมาธิด้วยการอ่านหรือทำงานศิลปะ"] : 
+            ["พัฒนาต่อโดยการเพิ่มระยะเวลาในการจดจ่อ"];
+        }
+        if(i === 6) {
+          interpretation = "ความสามารถในการเริ่มลงมือทำได้โดยไม่ต้องรอคำสั่งมาก เหมาะกับการทำงานที่ต้องพึ่งพาความรับผิดชอบตนเอง";
+          recommendations = level === "ควรพัฒนา" ? 
+            ["ตั้งเป้าหมายเล็กๆ และเริ่มทำทันที", "ใช้เทคนิค Pomodoro (ทำงาน 25 นาที พัก 5 นาที)", "สร้างแรงจูงใจด้วยรางวัลเล็กน้อย"] : 
+            ["พัฒนาต่อโดยการเริ่มโครงการที่ซับซ้อนด้วยตนเอง"];
+        }
+        if(i === 7) {
+          interpretation = "ความสามารถในการสังเกตตนเองได้ดี รู้ข้อผิดพลาดและพยายามปรับปรุง เป็นพื้นฐานของการเติบโตทางการเรียนรู้";
+          recommendations = level === "ควรพัฒนา" ? 
+            ["ฝึกถามตัวเองว่า 'ทำได้ดีไหม' หลังทำงาน", "บันทึกสิ่งที่เรียนรู้ได้แต่ละวัน", "ขอคำติชมจากผู้อื่นอย่างสม่ำเสมอ"] : 
+            ["พัฒนาต่อโดยการตั้งมาตรฐานที่สูงขึ้นสำหรับตนเอง"];
+        }
+        if(i === 8) {
+          interpretation = "ความมุ่งมั่นสูง ไม่ยอมแพ้ง่าย เป็นปัจจัยสำคัญต่อความสำเร็จในอนาคต";
+          recommendations = level === "ควรพัฒนา" ? 
+            ["ตั้งเป้าหมายที่ชัดเจนและเป็นไปได้", "เฉลิมฉลองความสำเร็จเล็กๆ", "หาแบบอย่างของผู้ที่มีความพากเพียร"] : 
+            ["พัฒนาต่อโดยการตั้งเป้าหมายที่ท้าทายมากขึ้น"];
+        }
+        
+        resultHTML += `
+          <div class="category-result">
+            <div class="category-title">
+              <h3><i class="${cat.icon}"></i> ${cat.cat}</h3>
+              <span style="color: ${color}; font-weight: bold;">${level}</span>
+            </div>
+            <p>${cat.desc}</p>
+            <div class="score-bar">
+              <div class="score-fill" style="width: ${percentage}%; background: ${color};"></div>
+            </div>
+            <div class="score-text">
+              <span>${score}/25 คะแนน</span>
+              <span>${percentage.toFixed(1)}%</span>
+            </div>
+            <div class="interpretation">
+              <strong>คำอธิบาย:</strong> ${interpretation}
+            </div>
+            <div class="recommendations">
+              <h3><i class="fas fa-lightbulb"></i> คำแนะนำ</h3>
+              <ul>
+                ${recommendations.map(rec => `<li>${rec}</li>`).join('')}
+              </ul>
+            </div>
+          </div>
+        `;
+      });
+
+      // เพิ่มคำแนะนำโดยรวม
+      resultHTML += `
+        <div class="recommendations">
+          <h3><i class="fas fa-star"></i> คำแนะนำโดยรวม</h3>
+          <p>ผลการประเมินแสดงให้เห็นว่าคุณมี Executive Functions ในระดับ <strong>${overallLevel}</strong> ซึ่งเป็นพื้นฐานสำคัญสำหรับการเรียนรู้และชีวิตประจำวัน</p>
+          <ul>
+            <li>ฝึกฝนทักษะ EF อย่างสม่ำเสมอผ่านกิจกรรมในชีวิตประจำวัน</li>
+            <li>ตั้งเป้าหมายที่ชัดเจนและเป็นขั้นตอน</li>
+            <li>สร้างสภาพแวดล้อมที่เอื้อต่อการพัฒนาทักษะเหล่านี้</li>
+            <li>ขอคำแนะนำ和支持จากผู้เชี่ยวชาญหากจำเป็น</li>
+          </ul>
+        </div>
+      `;
+
+      document.getElementById("result").innerHTML = resultHTML;
+      document.getElementById("result").style.display = "block";
+      
+      // สร้างกราฟเรดาร์
+      createRadarChart(totalByCat);
+      
+      // เลื่อนไปยังส่วนผลลัพธ์
+      document.getElementById("result").scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // 🔹 สร้างกราฟเรดาร์
+    function createRadarChart(scores) {
+      const ctx = document.getElementById('radarChart').getContext('2d');
+      
+      // กำหนดข้อมูลสำหรับกราฟ
+      const data = {
+        labels: efData.map(cat => cat.cat.split('. ')[1].split(' (')[0]),
+        datasets: [{
+          label: 'คะแนน EF',
+          data: scores,
+          fill: true,
+          backgroundColor: 'rgba(11, 83, 148, 0.2)',
+          borderColor: 'rgb(11, 83, 148)',
+          pointBackgroundColor: 'rgb(11, 83, 148)',
+          pointBorderColor: '#fff',
+          pointHoverBackgroundColor: '#fff',
+          pointHoverBorderColor: 'rgb(11, 83, 148)'
+        }]
+      };
+      
+      // กำหนดการตั้งค่าของกราฟ
+      const config = {
+        type: 'radar',
+        data: data,
+        options: {
+          elements: {
+            line: {
+              borderWidth: 3
+            }
+          },
+          scales: {
+            r: {
+              angleLines: {
+                display: true
+              },
+              suggestedMin: 0,
+              suggestedMax: 25,
+              ticks: {
+                stepSize: 5
+              }
+            }
+          },
+          maintainAspectRatio: false
+        }
+      };
+      
+      // สร้างกราฟ
+      new Chart(ctx, config);
+    }
+
+    // 🔹 รีเซ็ตฟอร์ม
+    function resetForm() {
+      if (confirm("คุณต้องการล้างคำตอบทั้งหมดใช่หรือไม่?")) {
+        document.getElementById("efForm").reset();
+        document.getElementById("progress").style.width = "0%";
+        document.getElementById("progress-text").textContent = "0% (0/45)";
+        document.getElementById("result").style.display = "none";
+        
+        // ซ่อนปุ่มลอย
+        document.querySelector('.floating-action').style.display = 'none';
+      }
+    }
+
+    // 🔹 พิมพ์ผลลัพธ์
+    function printResult() {
+      window.print();
+    }
+
+    // 🔹 เลื่อนไปด้านบน
+    function scrollToTop() {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // 🔹 Export PDF
+    function exportPDF() {
+      const element = document.getElementById("result");
+      if (!element.innerHTML) {
+        alert("กรุณาคำนวณผลลัพธ์ก่อน Export เป็น PDF");
+        return;
+      }
+      
+      const name = document.getElementById("name").value || "ผู้ทำแบบทดสอบ";
+      const options = {
+        margin: 1,
+        filename: `EF_Test_Result_${name}.pdf`,
+        html2canvas: { scale: 2 },
+        jsPDF: { unit: 'cm', format: 'a4', orientation: 'portrait' }
+      };
+      
+      html2pdf().set(options).from(element).save();
+    }
+  </script>
+</body>
+</html>
